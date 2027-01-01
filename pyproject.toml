@@ -76,6 +76,7 @@ Changelog = "https://github.com/OpenEnergyPlatform/open-MaStR/blob/production/CH
 open_mastr = [
   "utils/config/*.yml",
   "soap_api/metadata/LICENSE",
+  "soap_api/metadata/mastr_datapackage.json",
 ]
 
 [tool.setuptools.packages.find]

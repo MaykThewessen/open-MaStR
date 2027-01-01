@@ -18,7 +18,11 @@ def generate_data_docs():
 
     raw_data_string = (
         "Raw data\n========\n\n"
-        "Raw data retrieved from MaStR database is structured as follows\n\n"
+        "These tables describe the archived SOAP metadata from 16 May 2022. "
+        "The SOAP download is deprecated. Current bulk exports can differ.\n\n"
+        "Adapted from the Bundesnetzagentur "
+        "`Marktstammdatenregister <https://www.marktstammdatenregister.de/MaStR/>`_ "
+        "(`dl-de/by-2-0 <https://www.govdata.de/dl-de/by-2-0>`_).\n\n"
     )
 
     for tech, data_table_doc in zip(technologies, raw_data_doc_files):

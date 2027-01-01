@@ -1,9 +1,9 @@
 import csv
 import datetime
+import json
 import os
 import uuid
-
-from open_mastr.utils.config import get_filenames
+from importlib.resources import files
 
 
 # TODO: We should not describe the data in both metadata folder and orm.py
@@ -349,22 +349,18 @@ def datapackag_base(reference_date, publication_date=None, statistik_flag=None):
 
 
 def column_docs_csv(technologies, base_path):
-    metadata = create_datapackage_meta_json(
-        datetime.datetime.now(), technologies, json_serialize=False
-    )
+    """Write column descriptions from the archived SOAP schema in request order."""
+    source = files(__package__).joinpath("mastr_datapackage.json")
+    with source.open(encoding="utf-8") as fh:
+        resources = json.load(fh)["resources"]
+
+    by_technology = {
+        table["name"].removeprefix("bnetza_open_mastr_"): table for table in resources
+    }
+    tables = [by_technology[tech] for tech in technologies]
 
     filenames = []
-
-    # Sort filenames according to technologies
-    raw_data_filenames = get_filenames()["raw"]
-    metadata_resources = []
-
-    for tech in technologies:
-        for metadata_resource in metadata["resources"]:
-            if metadata_resource["path"] == raw_data_filenames[tech]["joined"]:
-                metadata_resources.append(metadata_resource)
-
-    for table in metadata_resources:
+    for table in tables:
         csv_header = ["Column", "Description", "Type", "Example"]
 
         os.makedirs(base_path, exist_ok=True)
@@ -379,7 +375,7 @@ def column_docs_csv(technologies, base_path):
                     column["name"],
                     column["description"],
                     column["type"],
-                    column["example"],
+                    column.get("example", ""),
                 ]
                 fh_writer.writerow(csv_row)
 
